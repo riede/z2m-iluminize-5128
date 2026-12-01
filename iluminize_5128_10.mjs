@@ -41,7 +41,8 @@ const fzLift = {
     type: ["attributeReport", "readResponse"],
     convert: (model, msg, publish, options, meta) => {
         const value = msg.data.currentPositionLiftPercentage;
-        if (value === undefined || value > 100) return;
+        // Ignore missing and invalid values (e.g. 0xFF while uncalibrated).
+        if (!Number.isInteger(value) || value < 0 || value > 100) return;
         return {position: value, state: value === 0 ? "CLOSE" : "OPEN"};
     },
 };
@@ -56,9 +57,15 @@ const tzLift = {
                 await entity.command("closuresWindowCovering", "stop", {}, {});
                 return;
             }
-            target = command === "open" || command === "on" ? 100 : 0;
+            if (command === "open" || command === "on") target = 100;
+            else if (command === "close" || command === "off") target = 0;
+            else throw new Error(`Invalid state '${value}', expected OPEN, CLOSE or STOP`);
         } else {
-            target = Math.max(0, Math.min(100, Math.round(Number(value))));
+            const number = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+            if (typeof number !== "number" || !Number.isFinite(number)) {
+                throw new Error(`Invalid position '${value}', expected a number between 0 and 100`);
+            }
+            target = Math.max(0, Math.min(100, Math.round(number)));
         }
 
         // Tilt blind mode: the device applies the stored tilt after each move.

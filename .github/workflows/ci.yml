@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Weekly run against the latest zigbee-herdsman-converters, so breaking
+  # upstream changes show up before a Zigbee2MQTT update reaches users.
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} / zhc ${{ matrix.zhc }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+        # pinned: version shipped with the Zigbee2MQTT release the converter
+        #         was tested with (see package.json).
+        # latest: newest published version, i.e. what the next Zigbee2MQTT
+        #         release will most likely ship.
+        zhc: [pinned, latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Use latest zigbee-herdsman-converters
+        if: matrix.zhc == 'latest'
+        run: npm install --no-save --no-audit --no-fund zigbee-herdsman-converters@latest
+
+      - name: Show zigbee-herdsman-converters version
+        run: node -p "require('zigbee-herdsman-converters/package.json').version"
+
+      - name: Test
+        run: npm test

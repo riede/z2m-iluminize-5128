@@ -1,5 +1,7 @@
 # Zigbee2MQTT external converter: iluminize 5128.10 roller shutter actuator
 
+[![CI](https://github.com/riede/z2m-iluminize-5128/actions/workflows/ci.yml/badge.svg)](https://github.com/riede/z2m-iluminize-5128/actions/workflows/ci.yml)
+
 Fixes inverted position reporting, the jumping position value and the
 "drive-back" after each move of the **iluminize 5128.10** (Zigbee 3.0 roller
 shutter actuator) in Zigbee2MQTT.
@@ -36,6 +38,8 @@ inverts both directions at once, so it cannot fix the mismatch.
   (up → 100, down → 0). Devices in tilt blind mode then stop at the target;
   devices in roller shade mode ignore the tilt.
 - Configures reporting for `currentPositionLiftPercentage` on (re)configure.
+- Rejects invalid commands (unknown `state`, non-numeric `position`) with an
+  error instead of moving the shutter.
 
 ## Requirements
 
@@ -86,6 +90,31 @@ place and are harmless.
   differently — please report your results.
 - External converters can break with Zigbee2MQTT updates. Check the log after
   updating.
+
+## Development
+
+The converter has no build step; the file in this repository is the file you
+install. Tests use the Node.js built-in test runner:
+
+```sh
+npm ci
+npm test
+```
+
+- `test/converter.test.mjs`: position mapping, command sequence, tilt
+  direction, input validation and `configure`.
+- `test/integration.test.mjs`: loads the converter the way Zigbee2MQTT does
+  (`addExternalDefinition` → `findByDevice`) and checks that it replaces the
+  built-in definition, exposes a plain cover and ignores `genLevelCtrl` /
+  `genOnOff`.
+
+`zigbee-herdsman-converters` is pinned in `package.json` to the version shipped
+with the tested Zigbee2MQTT release (2.14.3 → 26.125.0). CI runs the tests on
+Node 22 and 24 against that pinned version **and** the latest published
+version, on every push and weekly. A red `latest` job means an upcoming
+Zigbee2MQTT release will probably break the converter. When moving to a newer
+Zigbee2MQTT, update the pin to the version it ships
+(`npm view zigbee2mqtt@<version> dependencies.zigbee-herdsman-converters`).
 
 ## Credits
 

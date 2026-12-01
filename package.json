@@ -1,0 +1,16 @@
+{
+  "name": "z2m-iluminize-5128",
+  "private": true,
+  "description": "Zigbee2MQTT external converter for the iluminize 5128.10 roller shutter actuator",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^22.2.0 || ^24"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec \"test/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "zigbee-herdsman-converters": "26.125.0"
+  }
+}
