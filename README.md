@@ -6,6 +6,13 @@ Fixes inverted position reporting, the jumping position value and the
 "drive-back" after each move of the **iluminize 5128.10** (Zigbee 3.0 roller
 shutter actuator) in Zigbee2MQTT.
 
+> [!IMPORTANT]
+> **For roller shutters only — not for venetian / external blinds with
+> adjustable slats.** The converter overwrites the tilt angle before every move
+> to stop the actuator from driving back, and it does not expose tilt at all.
+> If the 5128.10 drives venetian blinds, you lose slat control; use the
+> built-in Zigbee2MQTT definition instead.
+
 ## Symptoms this solves
 
 - Home Assistant / Zigbee2MQTT shows **open while the shutter is closed** (and vice versa).
