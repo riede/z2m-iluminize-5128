@@ -86,8 +86,10 @@ place and are harmless.
 - **Direction change:** when the direction differs from the previous move, the
   shutter makes a short jog (~7 %) in the new direction before moving. This is
   the tilt being set.
-- **Group commands:** a Zigbee group receives a single tilt value based on the
-  group state. Members at very different positions may still drive back once.
+- **Group commands:** a Zigbee group receives a single tilt value. Open/close
+  always use the matching tilt; for intermediate positions the average of the
+  members' positions decides. Members at very different positions may still
+  drive back once.
 - **Direct bindings:** commands from remotes bound directly to the actuator
   bypass the converter, so the tilt is not adjusted for those moves.
 - **Tilt blind mode is still active.** The clean fix is changing the device to
