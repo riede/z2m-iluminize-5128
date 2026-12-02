@@ -93,8 +93,8 @@ place and are harmless.
 - **Direct bindings:** commands from remotes bound directly to the actuator
   bypass the converter, so the tilt is not adjusted for those moves.
 - **Tilt blind mode is still active.** The clean fix is changing the device to
-  roller shade mode by pressing the **Calib. button twice** (not four times as
-  the manual suggests for calibration). This requires physical access.
+  roller shade mode by pressing the **Calib. button twice**. Pressing it
+  **four times** switches to tilt blind mode. This requires physical access.
 - Only tested with firmware `2.5.3_r47`. Other firmware versions may behave
   differently — please report your results.
 - External converters can break with Zigbee2MQTT updates. Check the log after
