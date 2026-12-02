@@ -70,8 +70,22 @@ const tzLift = {
 
         // Tilt blind mode: the device applies the stored tilt after each move.
         // A tilt matching the travel direction avoids the drive-back.
-        const current = meta.state?.position;
-        const tilt = current !== undefined && target > current ? 100 : 0;
+        // End positions have a fixed direction. For intermediate targets the
+        // current position decides; for Zigbee groups the members' positions are
+        // used, because the group state only holds the last commanded value.
+        let tilt;
+        if (target >= 100) tilt = 100;
+        else if (target <= 0) tilt = 0;
+        else {
+            let current = meta.state?.position;
+            if (meta.membersState) {
+                const positions = Object.values(meta.membersState)
+                    .map((s) => s?.position)
+                    .filter((p) => Number.isFinite(p));
+                if (positions.length > 0) current = positions.reduce((a, b) => a + b, 0) / positions.length;
+            }
+            tilt = Number.isFinite(current) && target > current ? 100 : 0;
+        }
         await entity.command("closuresWindowCovering", "goToTiltPercentage", {percentagetiltvalue: tilt}, {});
         await entity.command("closuresWindowCovering", "goToLiftPercentage", {percentageliftvalue: target}, {});
 

@@ -168,10 +168,95 @@ describe("toZigbee: tilt matches travel direction (prevents drive-back in tilt b
         ]);
     });
 
-    it("compares against the rounded / clamped target", async () => {
-        // 100.4 rounds to 100 -> equal to current -> tilt 0, not "up".
-        const {sent} = await set("position", 100.4, {position: 100});
+    it("compares against the rounded target", async () => {
+        // 50.4 rounds to 50 -> equal to current -> tilt 0, not "up".
+        const {sent} = await set("position", 50.4, {position: 50});
         assert.deepEqual(sent[0], ["goToTiltPercentage", {percentagetiltvalue: 0}]);
+    });
+});
+
+describe("toZigbee: end positions use a fixed tilt regardless of state", () => {
+    // Regression: a group whose state still said 100 (members had been closed
+    // individually) got tilt 0 for "open" and drove back to ~93 %.
+    const states = [{}, {position: 0}, {position: 50}, {position: 100}];
+
+    for (const state of states) {
+        it(`target 100 sets tilt 100 (state ${JSON.stringify(state)})`, async () => {
+            for (const [key, value] of [
+                ["position", 100],
+                ["position", 150],
+                ["state", "OPEN"],
+            ]) {
+                const {sent} = await set(key, value, state);
+                assert.deepEqual(sent, [
+                    ["goToTiltPercentage", {percentagetiltvalue: 100}],
+                    ["goToLiftPercentage", {percentageliftvalue: 100}],
+                ]);
+            }
+        });
+
+        it(`target 0 sets tilt 0 (state ${JSON.stringify(state)})`, async () => {
+            for (const [key, value] of [
+                ["position", 0],
+                ["position", -5],
+                ["state", "CLOSE"],
+            ]) {
+                const {sent} = await set(key, value, state);
+                assert.deepEqual(sent, [
+                    ["goToTiltPercentage", {percentagetiltvalue: 0}],
+                    ["goToLiftPercentage", {percentageliftvalue: 0}],
+                ]);
+            }
+        });
+    }
+});
+
+describe("toZigbee: groups use the members' positions for intermediate targets", () => {
+    async function setGroup(position, groupState, membersState) {
+        const endpoint = createEndpoint();
+        await tzLift.convertSet(endpoint, "position", position, {...meta(groupState), membersState});
+        return commands(endpoint)[0];
+    }
+
+    it("stale group state is ignored when members report a position", async () => {
+        // Group state says 100, members are actually closed -> moving up.
+        const members = {"0x01": {position: 0}, "0x02": {position: 0}};
+        assert.deepEqual(await setGroup(50, {position: 100}, members), ["goToTiltPercentage", {percentagetiltvalue: 100}]);
+        // Group state says 0, members are actually open -> moving down.
+        const open = {"0x01": {position: 100}, "0x02": {position: 100}};
+        assert.deepEqual(await setGroup(50, {position: 0}, open), ["goToTiltPercentage", {percentagetiltvalue: 0}]);
+    });
+
+    it("uses the average of the members", async () => {
+        const members = {"0x01": {position: 20}, "0x02": {position: 60}}; // average 40
+        assert.deepEqual(await setGroup(41, {}, members), ["goToTiltPercentage", {percentagetiltvalue: 100}]);
+        assert.deepEqual(await setGroup(40, {}, members), ["goToTiltPercentage", {percentagetiltvalue: 0}]);
+        assert.deepEqual(await setGroup(39, {}, members), ["goToTiltPercentage", {percentagetiltvalue: 0}]);
+    });
+
+    it("ignores members without a valid position", async () => {
+        const members = {
+            "0x01": {position: 20},
+            "0x02": undefined,
+            "0x03": {},
+            "0x04": {position: null},
+            "0x05": {position: "80"},
+        };
+        assert.deepEqual(await setGroup(30, {position: 90}, members), ["goToTiltPercentage", {percentagetiltvalue: 100}]);
+    });
+
+    it("falls back to the group state when no member has a position", async () => {
+        for (const members of [{}, {"0x01": {}}, {"0x01": undefined}]) {
+            assert.deepEqual(await setGroup(30, {position: 10}, members), [
+                "goToTiltPercentage",
+                {percentagetiltvalue: 100},
+            ]);
+            assert.deepEqual(await setGroup(30, {position: 90}, members), ["goToTiltPercentage", {percentagetiltvalue: 0}]);
+        }
+    });
+
+    it("falls back to tilt 0 when neither members nor group have a position", async () => {
+        assert.deepEqual(await setGroup(30, {}, {"0x01": {}}), ["goToTiltPercentage", {percentagetiltvalue: 0}]);
     });
 });
 
