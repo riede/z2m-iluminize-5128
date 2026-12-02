@@ -107,3 +107,15 @@ npm install --no-save zigbee-herdsman-converters@latest && npm test && npm ci
 - Users update the converter in Zigbee2MQTT under the **same file name**;
   Zigbee2MQTT reloads it without restart. `configure` only runs on
   "Reconfigure" (the definition has no `version`).
+
+## Releases
+
+- Semantic versioning: PATCH for fixes, MINOR for new behaviour or options
+  (e.g. new exposes, changed `configure`), MAJOR for breaking changes such as
+  a different position mapping.
+- Bump the version in the `// Version:` header line of `iluminize_5128_10.mjs`
+  and in `package.json` (`npm install --package-lock-only` updates the lock)
+  via a PR. Don't add a `version` field to the definition: Zigbee2MQTT would
+  then reconfigure every device on each version change.
+- After the PR is merged: `gh release create vX.Y.Z iluminize_5128_10.mjs
+  --target main`, with English release notes and the converter file attached.
