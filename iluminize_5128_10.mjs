@@ -1,5 +1,6 @@
 // Zigbee2MQTT external converter for the iluminize 5128.10 roller shutter actuator
 // https://github.com/riede/z2m-iluminize-5128
+// Version: 1.0.1
 //
 // Why this exists
 // ---------------
