@@ -30,7 +30,7 @@
 // Removal: delete this file and restart Zigbee2MQTT; the built-in definition
 // is used again.
 //
-// Tested with: firmware 2.5.3_r47, Zigbee2MQTT 2.14.3, windowCoveringType 0 and 8.
+// Tested with: firmware 2.5.3_r47, Zigbee2MQTT 2.14.3 and 2.14.4, windowCoveringType 0 and 8.
 
 import * as exposes from "zigbee-herdsman-converters/lib/exposes";
 import * as reporting from "zigbee-herdsman-converters/lib/reporting";

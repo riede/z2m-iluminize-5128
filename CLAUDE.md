@@ -78,7 +78,7 @@ npm install --no-save zigbee-herdsman-converters@latest && npm test && npm ci
 ## Dependencies and CI
 
 - `zigbee-herdsman-converters` is pinned to the version shipped with the tested
-  Zigbee2MQTT release (2.14.3 → 26.125.0). Bump it only together with the
+  Zigbee2MQTT release (2.14.4 → 26.139.0). Bump it only together with the
   tested Zigbee2MQTT version:
   `npm view zigbee2mqtt@<version> dependencies.zigbee-herdsman-converters`.
 - CI (`.github/workflows/ci.yml`): Node 22/24 × zhc pinned/latest, on push, PR
