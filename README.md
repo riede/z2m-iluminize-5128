@@ -50,7 +50,7 @@ inverts both directions at once, so it cannot fix the mismatch.
 
 ## Requirements
 
-- Zigbee2MQTT 2.x (tested with 2.14.3).
+- Zigbee2MQTT 2.x (tested with 2.14.3 and 2.14.4).
 - External converters enabled. Since Zigbee2MQTT 2.11.0 they are disabled by
   default on new installations: enable `advanced.enable_external_js`
   (Settings → Advanced).
@@ -118,7 +118,7 @@ npm test
   `genOnOff`.
 
 `zigbee-herdsman-converters` is pinned in `package.json` to the version shipped
-with the tested Zigbee2MQTT release (2.14.3 → 26.125.0). CI runs the tests on
+with the tested Zigbee2MQTT release (2.14.4 → 26.139.0). CI runs the tests on
 Node 22 and 24 against that pinned version **and** the latest published
 version, on every push and weekly. A red `latest` job means an upcoming
 Zigbee2MQTT release will probably break the converter. When moving to a newer
